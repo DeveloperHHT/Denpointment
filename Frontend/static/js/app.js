@@ -76,3 +76,51 @@ document.querySelectorAll(".table").forEach(function (table) {
     Array.prototype.forEach.call(row.children, function (cell, index) { cell.setAttribute("data-label", titles[index] || ""); });
   });
 });
+
+// ---- Polish: count-up numbers, spotlight on cards, staggered rows and hours, soft page leave ----
+(function () {
+  "use strict";
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Numbers marked with data-count climb from 0 to their value.
+  document.querySelectorAll("[data-count]").forEach(function (node) {
+    var target = parseInt(node.textContent.trim(), 10);
+    if (calm || isNaN(target) || target < 1) return;
+    var started = null, duration = 700 + Math.min(target, 60) * 8;
+    node.textContent = "0";
+    function frame(now) {
+      if (started === null) started = now;
+      var t = Math.min((now - started) / duration, 1);
+      node.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+
+  // A soft light follows the pointer over hoverable cards.
+  document.querySelectorAll(".card.hover").forEach(function (card) {
+    card.addEventListener("pointermove", function (event) {
+      var box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", (event.clientX - box.left) + "px");
+      card.style.setProperty("--my", (event.clientY - box.top) + "px");
+    });
+  });
+
+  // Table rows (first twelve) and the hour buttons appear one after another.
+  document.querySelectorAll(".table tbody").forEach(function (body) {
+    Array.prototype.slice.call(body.children, 0, 12).forEach(function (row, index) {
+      row.style.setProperty("--r", index);
+      row.classList.add("table-rise");
+    });
+  });
+  document.querySelectorAll(".hours .choice").forEach(function (choice, index) { choice.style.setProperty("--r", index); });
+
+  // The page fades out a little before a normal link opens.
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest && event.target.closest("a[href]");
+    if (calm || !link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    if (link.target || link.hasAttribute("download") || link.origin !== location.origin || link.pathname === location.pathname && link.hash) return;
+    document.body.classList.add("leaving");
+  });
+  window.addEventListener("pageshow", function () { document.body.classList.remove("leaving"); });
+})();

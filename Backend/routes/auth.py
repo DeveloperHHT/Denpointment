@@ -60,12 +60,13 @@ def register():
 def dashboard():
     services = get_services()
     user = current_user()
-    context = {"next_appointment": None, "today_count": 0, "upcoming_count": 0}
+    context = {"next_appointment": None, "today_appointments": [], "today_count": 0, "upcoming_count": 0}
     if user["is_patient"]:
         upcoming = services.booking.my_appointments(user["ssn"])["upcoming"]
         context["next_appointment"] = upcoming[0] if upcoming else None
     if user["is_dentist"]:
-        context["today_count"] = len(services.treatments.today(user["ssn"]))
+        context["today_appointments"] = services.treatments.today(user["ssn"])
+        context["today_count"] = len(context["today_appointments"])
         context["upcoming_count"] = len(services.treatments.upcoming(user["ssn"]))
     return render_template("dashboard.html", **context)
 

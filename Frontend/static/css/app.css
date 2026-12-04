@@ -26,6 +26,12 @@
   --shadow-lg: 0 28px 60px -20px rgba(14, 42, 48, .35);
   --ring: 0 0 0 3px rgba(13, 148, 136, .28);
   --hero: linear-gradient(145deg, #0f766e 0%, #0d9488 45%, #2563eb 130%);
+  --glass: rgba(255, 255, 255, .72);
+  --glass-strong: rgba(255, 255, 255, .88);
+  --glass-border: rgba(255, 255, 255, .7);
+  --glow-a: rgba(13, 148, 136, .20);
+  --glow-b: rgba(79, 70, 229, .13);
+  --glow-c: rgba(37, 99, 235, .12);
   color-scheme: light;
 }
 
@@ -50,6 +56,12 @@
   --shadow-lg: 0 30px 70px -20px rgba(0, 0, 0, .8);
   --ring: 0 0 0 3px rgba(45, 212, 191, .3);
   --hero: linear-gradient(145deg, #0b3d3a 0%, #0f6b63 50%, #1e3a8a 130%);
+  --glass: rgba(17, 29, 33, .66);
+  --glass-strong: rgba(17, 29, 33, .88);
+  --glass-border: rgba(255, 255, 255, .07);
+  --glow-a: rgba(45, 212, 191, .13);
+  --glow-b: rgba(129, 140, 248, .12);
+  --glow-c: rgba(56, 189, 248, .08);
   color-scheme: dark;
 }
 
@@ -374,3 +386,121 @@ a.card, a.card:hover { color: var(--text); text-decoration: none; }
   .table .when { align-items: flex-end; }
   .table .actions { justify-content: flex-end; }
 }
+
+/* ======================================================================
+   Polish layer: ambient background, frosted glass surfaces, richer motion.
+   Everything here only adds to the rules above.
+   ====================================================================== */
+
+/* ---------- Ambient background: soft colour glows behind everything ---------- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(48vw 42vw at 8% -6%, var(--glow-a), transparent 70%),
+    radial-gradient(42vw 40vw at 96% 12%, var(--glow-b), transparent 70%),
+    radial-gradient(50vw 44vw at 62% 112%, var(--glow-c), transparent 70%);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+@keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-1.5%, 2%, 0) scale(1.06); } }
+
+/* ---------- Frosted glass surfaces ---------- */
+.sidebar, .card, .toast, .dialog, .topbar, .demo-box {
+  -webkit-backdrop-filter: blur(16px) saturate(1.5); backdrop-filter: blur(16px) saturate(1.5);
+}
+.sidebar { background: var(--glass-strong); border-right-color: var(--glass-border); }
+.card { background: var(--glass); border-color: var(--glass-border); box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-border); }
+.card.hover:hover { background: var(--glass-strong); }
+.card.hero-card { background: var(--hero); }
+.toast { background: var(--glass-strong); border-color: var(--glass-border); border-left-color: var(--info); }
+.toast.success { border-left-color: var(--success); } .toast.danger { border-left-color: var(--danger); } .toast.warning { border-left-color: var(--warning); }
+.dialog { background: var(--glass-strong); border-color: var(--glass-border); }
+.topbar { background: var(--glass-strong); }
+.table th { background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+.table tbody tr:hover { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); }
+.input { background: color-mix(in srgb, var(--surface-2) 80%, transparent); }
+.choice-body { background: color-mix(in srgb, var(--surface-2) 75%, transparent); }
+.btn.ghost { background: var(--glass); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.auth-panel .card { background: var(--glass-strong); }
+
+/* ---------- Buttons: a light sweep on hover ---------- */
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn:not(.ghost):not(.danger)::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, .35) 50%, transparent 80%);
+  transition: transform .65s var(--ease);
+}
+.btn:not(.ghost):not(.danger):hover::after { transform: translateX(120%); }
+.btn .icon { transition: transform .25s var(--ease); }
+.btn:hover .icon { transform: scale(1.12) rotate(-4deg); }
+
+/* ---------- Cards, lists, rows ---------- */
+.card.hover { position: relative; }
+.card.hover::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%);
+  transition: opacity .3s;
+}
+.card.hover:hover::before { opacity: 1; }
+.stat b { font-variant-numeric: tabular-nums; }
+.stat b.title { font-size: 19px; }
+.stat > div { min-width: 0; }
+.table tbody tr td:first-child { box-shadow: inset 0 0 0 var(--primary); transition: box-shadow .2s var(--ease); }
+.table tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 var(--primary); }
+.row { transition: transform .2s var(--ease); }
+.row:hover { transform: translateX(3px); }
+.badge { transition: transform .2s var(--ease); }
+.badge:hover { transform: scale(1.06); }
+.avatar { transition: transform .3s var(--ease), box-shadow .3s; }
+.user-chip:hover .avatar { transform: scale(1.08); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 22%, transparent); }
+.table-rise { animation: rise .45s var(--ease) backwards; animation-delay: calc(var(--r, 0) * 45ms + 120ms); }
+.nav-link .icon { transition: transform .25s var(--ease); }
+.nav-link:hover .icon { transform: scale(1.14); }
+.nav-link.active::before { animation: grow-y .35s var(--ease) backwards; }
+@keyframes grow-y { from { transform: scaleY(0); } to { transform: none; } }
+
+/* ---------- Choices: dentists and hours ---------- */
+.choice-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); align-items: stretch; }
+.choice-body { height: 100%; }
+.choice input:checked + .choice-body { transform: translateY(-1px); }
+.choice-body .avatar { transition: transform .3s var(--ease), background-color .2s, color .2s; }
+.choice input:checked + .choice-body .avatar { background: var(--primary); color: var(--on-primary); transform: scale(1.06); }
+.hours .choice { animation: pop .35s var(--ease) backwards; animation-delay: calc(var(--r, 0) * 40ms); }
+
+/* ---------- Toasts: a bar that shows how long they stay ---------- */
+.toast { position: relative; overflow: hidden; }
+.toast:not(.danger)::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; transform-origin: left;
+  background: currentColor; opacity: .55; animation: countdown 5.2s linear forwards;
+}
+.toast.success { color: var(--success); } .toast.warning { color: var(--warning); } .toast.info { color: var(--info); }
+.toast p, .toast button { color: var(--text); } .toast button { color: var(--muted); }
+.toast:hover::after { animation-play-state: paused; }
+@keyframes countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---------- Forms ---------- */
+.input:focus { transform: translateY(-1px); }
+.field { transition: transform .2s var(--ease); }
+.error { display: flex; align-items: center; gap: 6px; }
+.has-error .input { animation: shake .35s var(--ease); }
+@keyframes shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+
+/* ---------- Page transitions ---------- */
+.content { animation: fade .35s var(--ease) backwards; }
+body.leaving .content { opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; }
+.empty .icon { filter: drop-shadow(0 8px 14px color-mix(in srgb, var(--primary) 35%, transparent)); }
+.hero-card::after { animation: float 9s ease-in-out infinite; }
+.hero-card::before { animation: float 11s ease-in-out infinite reverse; }
+
+/* ---------- Mobile: keep the drawer readable over the content ---------- */
+@media (max-width: 860px) {
+  .sidebar { background: var(--glass-strong); }
+  .scrim { backdrop-filter: blur(4px); }
+  .card { -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4); }
+  .row:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before, .hero-card::before, .hero-card::after { animation: none; }
+  .toast::after { display: none; }
+}
+@media (hover: none) { .card.hover:hover { transform: none; } .btn:hover { transform: none; } }
+@media print { body::before { display: none; } }
