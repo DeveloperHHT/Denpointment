@@ -117,7 +117,8 @@ class DemoBuilder:
             self.treatment(appointment_id, main_dentist, n + 3, medicines=2 - n % 2)
 
         # Today: three appointments of the demo dentist, the first one already has its treatment.
-        for n, (patient_index, hour) in enumerate(((1, 9), (2, 11), (3, 15))):
+        # Never Selin (index 1): she has to be able to book at any time of day.
+        for n, (patient_index, hour) in enumerate(((3, 9), (2, 11), (4, 15))):
             appointment_id = self.appointment(main_dentist, patient_ids[patient_index], rooms[main_dentist], today, hour)
             if n == 0:
                 self.treatment(appointment_id, main_dentist, 1, medicines=1)
