@@ -40,7 +40,7 @@
   .step p { margin: 0 0 3mm; }
   figure { margin: 3mm 0 0; page-break-inside: avoid; break-inside: avoid; }
   .step h3 { break-after: avoid; }
-  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 3mm; box-shadow: 0 2mm 5mm rgba(14,42,48,.12); }
+  figure img { width: 100%; display: block; border: 1px solid var(--line); border-radius: 3mm; }
   figure.narrow img { width: 55%; margin: 0 auto; }
   figure.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
   figcaption { margin-top: 2mm; color: var(--muted); font-size: 9pt; text-align: center; }
@@ -154,7 +154,7 @@
 
   <div class="step"><div class="num">1</div><div>
     <h3>Start at the dashboard</h3>
-    <p>The three tiles show today's appointments, the upcoming ones and a shortcut to your holidays.</p>
+    <p>The three tiles show today's appointments, the upcoming ones and a shortcut to your holidays; the numbers count up when the page opens. Below them, “Today's schedule” lists every visit of the day and whether its treatment is already recorded.</p>
     <figure><img src="Images/dentist-dashboard-light.png" alt="Dentist dashboard"><figcaption>The dashboard of a dentist.</figcaption></figure>
   </div></div>
 
@@ -222,8 +222,9 @@
 
 <section class="chapter">
   <h2><em>5</em>Themes and small screens</h2>
-  <p class="lead">The interface follows your system theme at first. The moon or sun button in the menu switches it and remembers your choice in this browser.</p>
+  <p class="lead">The interface follows your system theme at first. The moon or sun button in the menu switches it and remembers your choice in this browser. Menus, cards and messages are frosted glass: they let the soft colours of the background shine through. If your system asks for reduced motion, the animations are switched off.</p>
   <figure style="width:78%;margin-left:auto;margin-right:auto"><img src="Images/patient-appointments-dark.png" alt="Dark theme"><figcaption>The dark theme.</figcaption></figure>
+  <figure style="width:78%;margin-left:auto;margin-right:auto"><img src="Images/dentist-dashboard-dark.png" alt="Dentist dashboard in the dark theme"><figcaption>The dentist dashboard in the dark theme.</figcaption></figure>
   <p style="margin-top:6mm">On a phone the menu hides behind the button at the top right and tables turn into cards.</p>
   <figure class="pair">
     <div><img src="Images/patient-dashboard-mobile.png" alt="Phone: dashboard"><figcaption>Dashboard</figcaption></div>

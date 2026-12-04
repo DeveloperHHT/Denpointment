@@ -84,8 +84,8 @@ Backend/
 Frontend/
   templates/            Jinja templates
   static/               CSS (light and dark theme), JS, icons
-Tests/                  pytest suite
-Scripts/                Demo data, screenshots, guide build, version bump
+Tests/                  pytest suite; Tests/e2e runs the interface in Chromium
+Scripts/                Demo data, screenshots, guide build (Playwright), version bump
 Docs/                   User guide (HTML source, PDF) and its images
 ```
 
@@ -94,10 +94,12 @@ Requests go routes → services → repositories → database. Services raise a 
 ## Tests
 
 ```
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest -m "not e2e"                 # about 85 fast tests, no browser
+.venv/bin/pip install -r requirements-dev.txt && .venv/bin/playwright install chromium
+.venv/bin/python -m pytest                              # plus 13 browser tests (Chromium)
 ```
 
-The suite (about 80 tests) runs against SQLite with a fixed clock: login and registration, profile rules, booking rules, holidays, treatments and medicines, role guards, CSRF, statistics and that every page opens.
+The fast tests run against SQLite with a fixed clock: login and registration, profile rules, booking rules (including two people taking the same slot), holidays, treatments and medicines, role guards, CSRF, statistics and that every page opens. The browser tests (`Tests/e2e`) start a real server and check sign in, the count-up numbers, the theme switch and that it is remembered, the glass effect, the phone menu, a complete booking, the confirm dialog, and that the main pages have no console errors and no sideways scrolling on desktop and phone in both themes.
 
 ## What changed
 
@@ -105,6 +107,8 @@ The suite (about 80 tests) runs against SQLite with a fixed clock: login and reg
 - **Interface:** rebuilt without the bundled Bootstrap: own CSS with a light and a dark theme, responsive layout (tables become cards on phones), animations, inline icons, confirm dialogs, toasts. No external CDN or font is loaded.
 - **Security:** CSRF tokens on every form, delete actions are POST requests instead of links, the same message for a wrong email and a wrong password, a new session after login, only local addresses are accepted as the page to return to, security headers and a content security policy, a dentist only sees patients who booked with them.
 - **Fixes:** the digit checks of the forms were not anchored, so letters next to digits were accepted; appointment times are compared as one number instead of month by month; the statistics SQL now also runs with MySQL's default `ONLY_FULL_GROUP_BY`.
+- **Polish:** frosted-glass menu, cards and messages over a softly moving colour background, count-up numbers, a light that follows the pointer on cards, staggered table rows, sweeping button highlights, a countdown bar on messages, a "Today's schedule" list on the dentist dashboard; every animation stops when the system asks for reduced motion.
+- **Booking race:** the SQLite schema has a unique index per dentist and hour, so two people booking the same slot at the same moment cannot both succeed (the second one gets the usual "already has an appointment" message). The original MySQL dump is left untouched because its sample data was generated at random and may contain clashes.
 - **Extras:** a demo mode, tests, the illustrated user guide and `version.py`.
 
 Not tested: the MySQL path has **not** been run against a real MySQL server. The SQL is plain ANSI and was checked against the column names of the dump, and the whole application runs against SQLite in the tests, but a first run on MySQL is the first real test of that path. Browsers: the interface was checked with Chromium only.
@@ -121,6 +125,8 @@ git config core.hooksPath .githooks
 
 ```
 .venv/bin/python main.py --demo --port 5057
-PLAYWRIGHT_PATH=/path/to/node_modules/playwright node Scripts/screenshots.mjs http://127.0.0.1:5057 Docs/Images
-BROWSER="/path/to/a/chromium/based/browser" sh Scripts/build_guide.sh
+.venv/bin/python Scripts/screenshots.py http://127.0.0.1:5057 Docs/Images   # light, dark and phone sets; reports console errors and sideways scrolling
+.venv/bin/python Scripts/build_guide.py                                     # Docs/User-Guide.html -> Docs/User-Guide.pdf with Chromium
 ```
+
+`screenshots.py` writes every page in all three sets; the guide only uses the `*-light`, a few `*-dark` and the `*-mobile` images, so copy those into `Docs/Images` and leave the rest out.
