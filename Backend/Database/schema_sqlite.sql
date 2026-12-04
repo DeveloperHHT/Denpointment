@@ -61,6 +61,9 @@ CREATE TABLE appointments (
   year  INTEGER NOT NULL
 );
 
+-- A dentist can only have one appointment per hour. This also stops two people booking the same slot at the same moment.
+CREATE UNIQUE INDEX appointments_dentist_slot ON appointments (d_id, year, month, day, hour);
+
 CREATE TABLE treatments (
   treatment_id INTEGER PRIMARY KEY AUTOINCREMENT,
   description  TEXT,

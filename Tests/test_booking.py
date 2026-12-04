@@ -83,3 +83,16 @@ def test_patients_only_see_their_own_treatments(as_patient, app):
     assert as_patient.get(f"/treatments/{own[0]['treatment_id']}").status_code == 200
     response = as_patient.get(f"/treatments/{others[0]}", follow_redirects=True)
     assert "no such treatment" in page(response)
+
+
+def test_two_bookings_for_the_same_slot_cannot_both_succeed(app):
+    """The check in the service and the write are not atomic: the database has to refuse the second one."""
+    from Backend.database import IntegrityConflict
+    from Backend.container import get_services
+
+    with app.app_context():
+        appointments = get_services().booking.appointments
+        appointments.create(1, 2, "101", 2026, 11, 25, 12)
+        with pytest.raises(IntegrityConflict):
+            appointments.create(1, 3, "101", 2026, 11, 25, 12)
+        appointments.create(1, 3, "101", 2026, 11, 25, 15)  # another hour is fine

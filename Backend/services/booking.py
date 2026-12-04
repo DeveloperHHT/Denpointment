@@ -5,6 +5,7 @@ from datetime import date
 from typing import Any, Dict, List, Tuple
 
 from ..clock import Clock, slot_key
+from ..database import IntegrityConflict
 from ..exceptions import RuleViolation
 from ..repositories.appointments import AppointmentRepository
 from ..repositories.holidays import HolidayRepository
@@ -61,4 +62,7 @@ class BookingService:
         if self.appointments.slot_taken(dentist_id, day.year, day.month, day.day, hour):
             raise RuleViolation(f"{name} already has an appointment on {day.day}/{day.month}/{day.year} at {hour}:00.")
 
-        self.appointments.create(dentist_id, patient_id, dentist["room_number"], day.year, day.month, day.day, hour)
+        try:
+            self.appointments.create(dentist_id, patient_id, dentist["room_number"], day.year, day.month, day.day, hour)
+        except IntegrityConflict:  # somebody else took the slot between the check above and this write
+            raise RuleViolation(f"{name} already has an appointment on {day.day}/{day.month}/{day.year} at {hour}:00.") from None

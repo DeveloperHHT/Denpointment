@@ -14,6 +14,15 @@ from .config import Settings
 Row = Dict[str, Any]
 
 
+class IntegrityConflict(Exception):
+    """A write was refused by a database rule (for example a slot that is already taken)."""
+
+
+def _is_integrity_error(error: Exception) -> bool:
+    # pymysql is imported lazily, so its error is recognised by name.
+    return isinstance(error, sqlite3.IntegrityError) or type(error).__name__ == "IntegrityError"
+
+
 class Database:
     """A thin wrapper around a DB-API connection that returns rows as dictionaries."""
 
@@ -82,8 +91,10 @@ class Database:
             cursor.execute(self._sql(sql), tuple(params))
             self.connection.commit()
             return int(cursor.lastrowid or 0)
-        except Exception:
+        except Exception as error:
             self.connection.rollback()
+            if _is_integrity_error(error):
+                raise IntegrityConflict(str(error)) from error
             raise
         finally:
             cursor.close()
