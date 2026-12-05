@@ -48,7 +48,7 @@ Open http://127.0.0.1:5000. The demo uses a throw-away SQLite file in `Data/` th
 
 ## Running with MySQL
 
-1. Create a database named `dentist_management_system` and import [Backend/Database/dentist_management_system.sql](Backend/Database/dentist_management_system.sql). It comes with sample data; the accounts `demoperson@gmail.com`, `demopatient@gmail.com` and `demodentist@gmail.com` have the password `tzesh`.
+1. Create a database named `dentist_management_system` and import [Backend/Database/dentist_management_system.sql](Backend/Database/dentist_management_system.sql). It comes with sample data; the accounts `demoperson@example.com`, `demopatient@example.com` and `demodentist@example.com` have the password `tzesh`.
 2. Install the packages (see above) and set the connection. Everything is optional, the defaults are shown:
 
    | Variable | Default |
